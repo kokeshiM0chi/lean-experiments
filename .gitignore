@@ -12,3 +12,6 @@ renewal-notice/go/server
 
 # TLC の作業ファイル
 renewal-notice/tla/states/
+
+# TLA+ の CI で作る検査結果（expected.txt と突き合わせる）
+renewal-notice/tla/result.txt

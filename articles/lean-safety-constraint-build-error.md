@@ -1,10 +1,20 @@
 ---
-title: "Leanで安全制約を書くと、ハザード候補がビルドエラーとして見つかる"
+title: "【第一回】Leanで安全制約を書くと、ハザード候補がビルドエラーとして見つかる"
 emoji: "🛡️"
 type: "tech"
 topics: ["lean", "lean4", "stpa", "sre", "formalmethods"]
 published: true
 ---
+
+※ 後日追記（2026年11月29日）：この記事の公開後、より頑健なシステム安全性を扱う例として、TLA+ で非同期なバッチの動きを調べる例と、TLA+ が見つけた問題の経路を取り込んだ Lean の例を追加しました。それに合わせて、この記事を連載の第一回としました。
+
+:::message
+この記事は、連載「形式手法でバッチ処理の安全性を高める」の第一回です。
+
+- 🛡️ **第一回：Leanで安全制約を書くと、ハザード候補がビルドエラーとして見つかる** 👈 この記事
+- 🔍 第二回：[Leanで証明した安全性が、非同期のバッチで崩れるのをTLA+で見つける](https://zenn.dev/kokeshim0chi/articles/lean-tla-async-batch-hazard)
+- 🧱 第三回：[TLA+が見つけた経路をLeanに取り込み、直した設計を証明する](https://zenn.dev/kokeshim0chi/articles/lean-refined-model-proof)
+:::
 
 ## はじめに
 
@@ -24,7 +34,18 @@ Lean では、アプリの仕様と、満たすべき安全制約をコードと
 
 ## 題材：単体では正しいバッチの組み合わせ
 
-長く使っていない有料会員に、契約の自動更新前に退会案内を送るアプリです。4つのバッチを、スケジューラーが時刻で起動します。
+題材は、[STAMP/STPA を SRE の視点で解説した記事](https://zenn.dev/maruloop/articles/7ff108e29741b5)に出てくる例です。この記事だけで読めるように、内容をまとめておきます。
+
+長く使っていない有料会員に、契約が自動更新される前に、退会の案内を送るアプリです。使っていないのに契約が更新されてしまうことを防ぐのが目的です。
+
+処理は、次の4つのバッチジョブでできています。スケジューラーが決まった時刻にそれぞれを起動し、各バッチは結果を表に書き出します。次のバッチは、その表を読んで処理します。
+
+| バッチ | 処理 | 結果を書き出す表 |
+|---|---|---|
+| A | 一定期間利用していない、非アクティブな会員を抽出する | tA |
+| B | 翌月に契約更新を迎える有料会員を抽出する | tB |
+| C | tA と tB の両方にいる会員（積集合）を取り、通知の対象者を確定する | tC |
+| D | tC の会員に、退会案内のプッシュ通知を送る | ― |
 
 ```mermaid
 flowchart LR
@@ -259,6 +280,10 @@ lake build DetectCounterexample      # 反例を確かめる：成功する
 - ビルドエラーの一覧が、ハザード候補の一覧になる。エラーが示す状況から反例を作って確かめれば、本物のハザードと確定する
 
 元記事の STPA 分析（Loss、Hazard、UCA、Loss Scenario）との詳しい対応、対策版の証明、Lean Atlas による証明状況の可視化、CI への組み込みは、[詳しい版の記事](https://github.com/kokeshiM0chi/lean-experiments/blob/v1-zenn/articles/stpa-lean-renewal-notice.md)と[ソースコード解説](https://github.com/kokeshiM0chi/lean-experiments/tree/v1-zenn/renewal-notice/docs)に書いています。
+
+## 次回
+
+第二回「[Leanで証明した安全性が、非同期のバッチで崩れるのをTLA+で見つける](https://zenn.dev/kokeshim0chi/articles/lean-tla-async-batch-hazard)」では、この記事のビルドエラーの箇所を TLA+ で調べ、具体的な反例を自動で取り出します。さらに、バッチが非同期に進むモデルで、Lean では安全だった対策版の穴を見つけます。
 
 ## 参考文献
 

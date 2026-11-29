@@ -1,0 +1,13 @@
+name = "renewal-notice-fine"
+defaultTargets = ["RenewalNoticeFine"]
+
+# 第3段階：TLA+ のモデルと同じ細かさにした Lean のモデルと、その定理
+# （第1段階の ../lean/ はそのまま残し、変化が分かるようにディレクトリを分けている）
+[[lean_lib]]
+name = "RenewalNoticeFine"
+
+# 説明用のビルド対象（defaultTargets に含めない）。
+# 細かいモデルで、対策版（開始時に1回だけ確認）の安全制約を定理として書く → ビルド失敗
+[[lean_lib]]
+name = "DetectSnapshot"
+roots = ["Detect.Snapshot"]

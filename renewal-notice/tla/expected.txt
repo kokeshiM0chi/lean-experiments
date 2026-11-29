@@ -1,0 +1,13 @@
+設計     故障   制約 結果
+naive      nofault  SC1   違反あり（反例：初期状態から 2 手順）
+naive      nofault  SC2   違反あり（反例：初期状態から 4 手順）
+naive      nofault  SC3   違反あり（反例：初期状態から 7 手順）
+snapshot   nofault  SC1   違反あり（反例：初期状態から 8 手順）
+snapshot   nofault  SC2   違反あり（反例：初期状態から 9 手順）
+snapshot   nofault  SC3   違反なし（到達できる 82368 状態をすべて調べた）
+atomic     nofault  SC1   違反なし（到達できる 22198 状態をすべて調べた）
+atomic     nofault  SC2   違反なし（到達できる 22198 状態をすべて調べた）
+atomic     nofault  SC3   違反なし（到達できる 22198 状態をすべて調べた）
+atomic     fault    SC1   違反なし（到達できる 53960 状態をすべて調べた）
+atomic     fault    SC2   違反なし（到達できる 53960 状態をすべて調べた）
+atomic     fault    SC3   違反あり（反例：初期状態から 8 手順）

@@ -39,3 +39,33 @@ jobs:
       - name: Go のテスト（Lean の反例と記事のシナリオを実装で再生する）
         working-directory: renewal-notice/go
         run: go test ./... -count=1 -v
+
+  # 第3段階：TLA+ と同じ細かさにした Lean のモデル。直した設計の証明と、TLA+ の反例の再生を検査する。
+  lean-fine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 細かいモデルの Lean をビルドする（直した設計の証明・TLA+ の反例の再生）
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: renewal-notice/lean-fine
+          auto-config: false
+          build: true
+
+  # 第2段階：TLA+ のモデルを TLC で検査する。結果が記事と変わっていないかを確かめる。
+  tla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: TLC で検査し、結果を記事の表と突き合わせる
+        working-directory: renewal-notice/tla
+        run: |
+          ./check.sh | tee result.txt
+          diff result.txt expected.txt
