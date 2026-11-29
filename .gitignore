@@ -9,3 +9,6 @@ renewal-notice/go/server
 .DS_Store
 # VS Code などで書き出した Markdown のプレビュー（リポジトリには入れない）
 *.html
+
+# TLC の作業ファイル
+renewal-notice/tla/states/

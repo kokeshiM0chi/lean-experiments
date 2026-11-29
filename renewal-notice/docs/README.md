@@ -25,6 +25,7 @@
 | 8 | [08-detect-by-proof-failure.md](08-detect-by-proof-failure.md) | `Detect/*.lean` | 組み合わせの安全制約を定理にすると、ビルドの失敗としてハザードが見つかる。安全制約がなければ何も見つからない。失敗箇所から反例を組み立てる |
 | 9 | [09-why-lean.md](09-why-lean.md) | なし | Lean を使う理由。反例が1つでもあればビルドは必ず失敗し、しかも組み合わせを1つずつ調べずに済む。ビルドの結果が意味することと、保証の条件 |
 | 10 | [10-practice.md](10-practice.md) | `Detect/*.lean` | 実践での使い方。ビルドが失敗したとき、本物のハザードか偽の警報かを切り分ける手順。3つの実例（本物・偽の警報・未決）とチームでの運用 |
+| 11 | [11-tla.md](11-tla.md) | `../tla/RenewalNotice.tla` | TLA+ で、バッチの非同期な絡み合いを調べる。Lean で証明した対策版でも、D の同時実行や割り込みで重複・誤送信が起きることを TLC が見つける。Lean との使い分け |
 
 ## ファイルの依存関係
 
@@ -59,6 +60,9 @@ lake build DetectWithoutConstraint            # 8章：安全制約なし → �
 lake build DetectWithConstraint               # 8章：安全制約あり → ビルド失敗（ハザードの箇所が出る）
 lake build DetectCounterexample               # 8章：失敗箇所から組み立てた反例を確かめる
 lake build DetectFalseAlarm                    # 10章：偽の警報の例（主張は正しいが、不変条件がなく証明が止まる）
+
+cd ../tla
+./check.sh                                    # 11章：TLA+ のモデルを TLC で検査する（Java だけ必要）
 ```
 
 途中の値を確かめたいときは、`#eval` を書いたファイルを作って `lake env lean <ファイル>` で実行できる。
