@@ -80,7 +80,10 @@ for row in "naive nofault" "snapshot nofault" "atomic nofault" "atomic fault"; d
       steps="$(echo "$out" | grep -cE '^State [0-9]+:' || true)"
       result="違反あり（反例：初期状態から $((steps - 1)) 手順）"
     elif echo "$out" | grep -q "No error has been found"; then
-      states="$(echo "$out" | grep -oE '[0-9]+ distinct states found' | head -1 | grep -oE '^[0-9]+')"
+      # 途中経過（Progress）の行にも状態数が出るので、検査を終えたときの最終行
+      # （「… distinct states found, 0 states left on queue.」）から取る
+      states="$(echo "$out" | grep -E 'distinct states found, 0 states left on queue' | tail -1 \
+        | grep -oE '[0-9]+ distinct states found' | grep -oE '^[0-9]+')"
       result="違反なし（到達できる $states 状態をすべて調べた）"
     else
       result="検査できなかった（./check.sh $1 $inv $2 で出力を確認）"
